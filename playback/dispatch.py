@@ -90,8 +90,16 @@ def dispatch_operation(db, command, hooks=None):
             decision = select_next_segment(db, command.session_id, session.edition_id)
         disposition = 'end'
         if decision.segment is not None:
-            start = start_simulated_playback(db, command, decision.edition_id, decision.segment, decision.play_number)
-            save_first_receipt(db, start)
+            existing = db.execute('''
+                SELECT * FROM play_starts WHERE session_id = ? AND ticket = ?
+            ''', (command.session_id, command.ticket)).fetchone()
+            if existing is not None:
+                # A gap provisional start for this press already happened on the real line.
+                pass
+            else:
+                start = start_simulated_playback(db, command, decision.edition_id,
+                                                 decision.segment, decision.play_number)
+                save_first_receipt(db, start)
             disposition = 'played'
         db.execute('UPDATE play_jobs SET disposition = ? WHERE session_id = ? AND operation_order = ?',
                    (disposition, command.session_id, order))

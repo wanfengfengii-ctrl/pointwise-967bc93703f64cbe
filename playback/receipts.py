@@ -22,8 +22,10 @@ def init_receipt_schema(db):
             ticket TEXT NOT NULL,
             play_number INTEGER NOT NULL,
             PRIMARY KEY (session_id, ticket),
-            FOREIGN KEY (session_id, play_number) REFERENCES play_starts(session_id, play_number),
-            FOREIGN KEY (session_id, ticket) REFERENCES play_starts(session_id, ticket)
+            FOREIGN KEY (session_id, play_number)
+                REFERENCES play_starts(session_id, play_number),
+            FOREIGN KEY (session_id, ticket)
+                REFERENCES play_starts(session_id, ticket) ON UPDATE CASCADE
         )
     ''')
 

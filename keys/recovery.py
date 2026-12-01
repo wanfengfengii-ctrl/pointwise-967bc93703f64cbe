@@ -2,10 +2,18 @@ from dataclasses import dataclass
 
 from calls.admission import read_session
 from keys.delivery import confirm_delivery, issue_press, pending_deliveries, read_delivery
+from keys.gap import candidate_pending_tickets, read_gap_case
 from keys.ledger import find_edge
 from keys.presses import press_ticket
 from playback.dispatch import dispatch_operation, start_first_segment
 from playback.receipts import receipt
+
+
+def _ticket_awaits_gap(db, session_id, ticket):
+    case = read_gap_case(db, session_id)
+    if case is None or case.status != 'open':
+        return False
+    return ticket in candidate_pending_tickets(db, session_id, case.sequence)
 
 
 @dataclass(frozen=True)
@@ -71,6 +79,10 @@ def lookup_delivery_receipt(db, session_id, ticket, hooks=None):
             if 0 < sequence <= 9223372036854775806 and ticket == press_ticket(sequence):
                 edge = find_edge(db, session_id, sequence)
                 if edge is not None and edge.direction == 'up' and edge.interpretation == 'pending':
+                    if session.closed:
+                        return {'status': 'rejected', 'reason': 'outside_close'}
+                    return {'status': 'pending', 'ticket': ticket, 'reason': 'edge_gap'}
+                if _ticket_awaits_gap(db, session_id, ticket):
                     if session.closed:
                         return {'status': 'rejected', 'reason': 'outside_close'}
                     return {'status': 'pending', 'ticket': ticket, 'reason': 'edge_gap'}

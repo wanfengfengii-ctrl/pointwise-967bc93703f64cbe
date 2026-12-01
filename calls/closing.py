@@ -3,6 +3,7 @@ from dataclasses import asdict, dataclass
 from calls.admission import read_session
 from calls.lines import release_lines
 from keys.delivery import last_issued_order
+from keys.gap import read_gap_case
 
 
 @dataclass(frozen=True)
@@ -28,6 +29,9 @@ def hangup(db, session_id, request_id):
         if session.closed and session.closed_by != request_id:
             return {'status': 'rejected', 'reason': 'hangup_conflict'}
         if not session.closed:
+            open_gap = read_gap_case(db, session_id)
+            if open_gap is not None and open_gap.status == 'open':
+                return {'status': 'pending', 'reason': 'gap_pending'}
             through_order = last_issued_order(db, session_id)
             db.execute('UPDATE call_sessions SET closed_by = ?, close_order = ? WHERE session_id = ?',
                        (request_id, through_order, session_id))

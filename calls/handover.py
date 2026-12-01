@@ -2,6 +2,7 @@ from dataclasses import dataclass
 
 from calls.admission import read_session
 from calls.lines import apply_line_transfer, current_binding, line_owner
+from keys.gap import read_gap_case
 from keys.ledger import highest_sequence, next_sequence
 
 
@@ -32,6 +33,9 @@ def handover(db, session_id, old_line, new_line, cutoff):
             return HandoverResult('transferred', session_id, cutoff, new_line, exact['from_epoch'] + 1)
         if session.closed:
             return reject('closed_session')
+        open_gap = read_gap_case(db, session_id)
+        if open_gap is not None and open_gap.status == 'open':
+            return reject('gap_open')
         binding = current_binding(db, session_id)
         if binding.line != old_line or old_line == new_line:
             return reject('wrong_line')

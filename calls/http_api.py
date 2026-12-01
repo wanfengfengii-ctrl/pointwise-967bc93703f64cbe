@@ -16,6 +16,7 @@ from catalog.publication import publish
 from catalog.routes import init_route_schema
 from keys.admission import edge
 from keys.delivery import init_delivery_schema
+from keys.gap import gap_request, init_gap_schema
 from keys.ledger import init_edge_schema
 from keys.presses import init_press_schema
 from keys.recovery import lookup_delivery_receipt
@@ -40,7 +41,7 @@ def initialize_database(db):
         db.execute('BEGIN IMMEDIATE')
         for initialize in (init_route_schema, init_edition_schema, init_session_schema, init_line_schema,
                            init_edge_schema, init_press_schema, init_delivery_schema, init_play_jobs_schema,
-                           init_history_schema, init_receipt_schema, init_archive_schema):
+                           init_history_schema, init_receipt_schema, init_archive_schema, init_gap_schema):
             initialize(db)
 
 
@@ -48,6 +49,7 @@ OPERATIONS = {
     '/publish': (publish, {'route_id': str, 'segments': list}, {}, False),
     '/dial': (dial, {'route_id': str, 'line': str}, {'first_sequence': int}, True),
     '/edge': (edge, {'session_id': int, 'line': str, 'sequence': int, 'key': str, 'direction': str}, {}, True),
+    '/gap': (gap_request, {'session_id': int, 'sequence': int}, {}, True),
     '/handover': (handover, {'session_id': int, 'old_line': str, 'new_line': str, 'cutoff': int}, {}, False),
     '/receipt': (lookup_delivery_receipt, {'session_id': int, 'ticket': str}, {}, True),
     '/hangup': (hangup, {'session_id': int, 'request_id': str}, {}, False),
