@@ -1,0 +1,22 @@
+{
+  "case_id": "T6",
+  "route_id": "night-ferry",
+  "first_sequence": 1,
+  "segments": [
+    {"text": "夜渡在埠头等客。", "source": "夜渡稿/开场"},
+    {"text": "船工把灯挂在桅杆旁。", "source": "夜渡稿/灯火"},
+    {"text": "对岸有人提灯接应。", "source": "夜渡稿/对岸"},
+    {"text": "过江的人在石阶上互相道别。", "source": "夜渡稿/道别"}
+  ],
+  "events": [
+    {"op": "edge", "params": {"line": "A", "sequence": 1, "key": "next", "direction": "down"}},
+    {"op": "drop_reply", "params": {"ticket": "edge-2"}},
+    {"op": "edge", "params": {"line": "A", "sequence": 2, "key": "next", "direction": "up"}},
+    {"op": "edge", "params": {"line": "A", "sequence": 3, "key": "next", "direction": "down"}},
+    {"op": "handover", "params": {"old_line": "A", "new_line": "B", "cutoff": 3}},
+    {"op": "restart"},
+    {"op": "edge", "params": {"line": "A", "sequence": 2, "key": "next", "direction": "up"}},
+    {"op": "late_command", "params": {"ticket": "edge-2"}},
+    {"op": "edge", "params": {"line": "B", "sequence": 4, "key": "next", "direction": "up"}}
+  ]
+}

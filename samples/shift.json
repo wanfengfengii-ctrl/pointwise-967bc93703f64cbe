@@ -1,0 +1,20 @@
+{
+  "case_id": "T4",
+  "route_id": "old-ferry",
+  "first_sequence": 17,
+  "segments": [
+    {"text": "祖母从老渡口上船。", "source": "渡口稿/开场"},
+    {"text": "船工沿石阶挑担。", "source": "渡口稿/石阶"},
+    {"text": "上游的木排顺流靠岸。", "source": "渡口稿/木排"},
+    {"text": "收班时最后一根缆绳系在石柱上。", "source": "渡口稿/收班"}
+  ],
+  "events": [
+    {"op": "edge", "params": {"line": "A", "sequence": 17, "key": "next", "direction": "down"}},
+    {"op": "handover", "params": {"old_line": "A", "new_line": "B", "cutoff": 17}},
+    {"op": "edge", "params": {"line": "A", "sequence": 17, "key": "next", "direction": "down"}},
+    {"op": "edge", "params": {"line": "B", "sequence": 18, "key": "next", "direction": "up"}},
+    {"op": "edge", "params": {"line": "B", "sequence": 18, "key": "next", "direction": "up"}},
+    {"op": "edge", "params": {"line": "B", "sequence": 19, "key": "next", "direction": "down"}},
+    {"op": "edge", "params": {"line": "B", "sequence": 20, "key": "next", "direction": "up"}}
+  ]
+}
